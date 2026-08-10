@@ -20,7 +20,7 @@ pipeline {
             branch: 'main',
             credentialsId: 'jenkins-gihub'
             }
-}
+        }
 
 
         stage('Build & Test backend') {
@@ -51,6 +51,20 @@ pipeline {
                 archiveArtifacts(artifacts: 'sausage-store/backend/target/sausage-store-0.0.1-SNAPSHOT.jar')
                 archiveArtifacts(artifacts: 'sausage-store/frontend/dist/frontend/*')
             }
+            post{
+                success{
+                    script {
+                    withCredentials([
+                    string(credentialsId: 'bot_id', variable: 'BOT_TOKEN'),
+                    string(credentialsId: 'tg_id', variable: 'CHAT_ID')
+                ])
+                    } {
+                        sh '''curl -X POST -H 'Content-type: application/json' \\
+                    --data '{"chat_id": "$CHAT_ID", "text": "<User> build app." }' \\
+                    https://api.telegram.org/bot$BOT_TOKEN/sendMessage'''
+                    }
+                
+            }
         }
     }
-} 
+} }
