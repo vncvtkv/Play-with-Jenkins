@@ -1,5 +1,10 @@
 pipeline {
     agent any // Choose Jenkins agent, on which built will be done, we need any
+    
+     environment {
+        CHAT_ID = credentials('tg_id')
+        BOT_TOKEN = credentials('bot_id')
+    }
 
     triggers {
         pollSCM('H/5 * * * *') // We will launch it automatically via cron approximately once every 5 minutes.
@@ -52,19 +57,13 @@ pipeline {
                 archiveArtifacts(artifacts: 'sausage-store/frontend/dist/frontend/*')
             }
             post{
-                success{
-                    script {
-                    withCredentials([
-                    string(credentialsId: 'bot_id', variable: 'BOT_TOKEN'),
-                    string(credentialsId: 'tg_id', variable: 'CHAT_ID')
-                ])
-                    } {
-                        sh '''curl -X POST -H 'Content-type: application/json' \\
-                    --data '{"chat_id": "$CHAT_ID", "text": "<User> build app." }' \\
-                    https://api.telegram.org/bot$BOT_TOKEN/sendMessage'''
-                    }
-                
+                success
+                {
+                        sh """curl -X POST -H 'Content-type: application/json' \\
+                    --data '{"chat_id": "$CHAT_ID", "text": "<Укажите здесь своё имя и фамилию> собрал приложение." }' \\
+                    https://api.telegram.org/bot$BOT_TOKEN/sendMessage"""
+                }
             }
         }
     }
-} }
+}
